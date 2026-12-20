@@ -29,6 +29,7 @@
  *   NullifierAlreadyUsed    = 16
  *   WeakNonceEntropy        = 17
  *   NonceAlreadyUsed        = 18
+ *   InvalidFeeConfig        = 19
  */
 export const PROOF_REGISTRY_ERROR_MESSAGES: Record<number, string> = {
   1: "Contracts not initialised — check that all contract IDs are set in the environment.",
@@ -49,6 +50,7 @@ export const PROOF_REGISTRY_ERROR_MESSAGES: Record<number, string> = {
   16: "Nullifier already used - this credential has already been consumed in this context.",
   17: "Weak nonce entropy - presentation nonce must provide at least 256 bits of cryptographic entropy.",
   18: "Nonce already used - presentation nonce replay rejected for this verification session.",
+  19: "Invalid fee configuration - fee tier or verification volume parameter is invalid.",
 };
 
 /**
@@ -75,6 +77,7 @@ export const ContractErrorCode = {
   NullifierAlreadyUsed: 16,
   WeakNonceEntropy: 17,
   NonceAlreadyUsed: 18,
+  InvalidFeeConfig: 19,
 } as const;
 
 export type ContractErrorCodeType = (typeof ContractErrorCode)[keyof typeof ContractErrorCode];
@@ -96,6 +99,8 @@ export const IssuerRegistryErrorCode = {
   KeyAlreadyCurrent: 11,
   KeyChangeRequiresRotation: 12,
   NoPendingAdmin: 13,
+  NoPendingTrustUpdate: 14,
+  SelfApprovalForbidden: 15,
 } as const;
 
 export type IssuerRegistryErrorCodeType =

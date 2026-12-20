@@ -51,6 +51,8 @@ const eslintConfig = defineConfig([
     "node_modules/**",
     "public/**",
     "*.config.*",
+    // Node built-in test runner suite excluded from the app tsconfig.
+    "lib/theme.test.ts",
   ]),
 ]);
 

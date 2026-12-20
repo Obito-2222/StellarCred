@@ -250,7 +250,10 @@ export function validateIssueRequest(
 export async function resolveIssuerClient(
   tenant: Tenant | null | undefined,
 ): Promise<IssuerClient | undefined> {
-  if (!tenant) return undefined;
+  if (!tenant) {
+    const signingKey = await resolveIssuerSigningKey();
+    return createIssuerClient(signingKey);
+  }
   const signingKey = await resolveIssuerSigningKey(tenant.config.signingKeySecretRef);
   return createIssuerClient(signingKey);
 }

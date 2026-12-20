@@ -130,13 +130,28 @@ export async function issueAndAuditCredentials(params: IssueAndAuditParams): Pro
       }),
     );
 
+    const relevantKeys: Record<string, string[]> = {
+      age: ["date_of_birth"],
+      income: ["income"],
+      jurisdiction: ["country_code"],
+      funds: ["balance"],
+      accreditation: ["net_worth"],
+      employment: ["seniority"],
+    };
+    const keys = relevantKeys[type];
+    const filteredAttributes = keys
+      ? Object.fromEntries(
+          keys.filter((key) => attributes[key] !== undefined).map((key) => [key, attributes[key]]),
+        )
+      : attributes;
+
     const credential = await client.issue({
       type: type as CredentialType,
       holder,
       issuerId,
       issuerName,
       expiry,
-      attribute: attributes,
+      attribute: filteredAttributes,
       claimParams,
     });
     credentials.push(credential);

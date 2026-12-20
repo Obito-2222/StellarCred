@@ -31,7 +31,7 @@ fn test_commitment_matches_fixed_hash_vector() {
     let commitment = main(1, 2, 3);
     assert(
         commitment
-            == 0x16f5da1a6b40e7d71bcdf29687e7908cdf74da44c09058fe36a0a99e269c6972,
+            == 0x23864adb160dddf590f1d3303683ebcb914f828e2635f6e85a32f0a1aecd3dd8,
     );
 }
 

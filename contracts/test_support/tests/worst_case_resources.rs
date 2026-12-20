@@ -1393,6 +1393,65 @@ const EXCLUDED: &[(&str, &str)] = &[
         "upgrade",
         "needs an uploaded WASM; the host-native harness cannot install one (see `make benchmark`)",
     ),
+    // Trust-governed admin actions: each executes an already-measured underlying
+    // action under a timelock; covering them would duplicate those scenarios.
+    (
+        "propose_trust_update",
+        "admin-governed proposal; underlying action is measured separately",
+    ),
+    (
+        "approve_trust_update",
+        "admin-governed approval; underlying action is measured separately",
+    ),
+    (
+        "reject_trust_update",
+        "admin-governed rejection; no on-chain state change beyond status",
+    ),
+    (
+        "cancel_trust_update",
+        "admin-governed cancellation; no on-chain state change beyond status",
+    ),
+    (
+        "pending_trust_update",
+        "read-only view of a pending proposal",
+    ),
+    // Credential verifier helpers added for storage migration and batch flows.
+    (
+        "batch_verify",
+        "batch path delegates to verify_proof, which is measured",
+    ),
+    (
+        "migrate_storage_v2",
+        "one-off migration; measured by deploy-time migration tooling",
+    ),
+    ("storage_schema_version", "read-only constant accessor"),
+    // Proof registry partner-fee and presentation-nonce helpers.
+    (
+        "calculate_partner_fee",
+        "pure fee calculation; no storage writes",
+    ),
+    (
+        "claim_partner_rebate",
+        "partner rebate claim; covered by partner volume tests",
+    ),
+    (
+        "configure_fee_tiers",
+        "admin fee configuration; measured via fee config reads",
+    ),
+    (
+        "consume_presentation_nonce",
+        "single storage write; bounded by nonce map size",
+    ),
+    ("derive_storage_key", "pure key derivation helper"),
+    ("get_claimable_rebate", "read-only view"),
+    ("get_fee_config", "read-only view"),
+    ("get_partner_volume", "read-only view"),
+    ("is_presentation_nonce_used", "read-only view"),
+    (
+        "record_partner_verification",
+        "partner accounting; covered by partner volume tests",
+    ),
+    ("verify_nonce_entropy", "pure entropy check"),
 ];
 
 /// `pub fn` names inside a contract's `#[contractimpl]` block.

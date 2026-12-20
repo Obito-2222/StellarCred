@@ -157,6 +157,7 @@ describe("CredentialSchemaCache (#1075)", () => {
     };
 
     const requests = Array.from({ length: 15 }, () => cache.getOrLoad(schema.id, loader));
+    await new Promise((resolve) => setTimeout(resolve, 0));
     resolveLoader(schema);
     const results = await Promise.all(requests);
 

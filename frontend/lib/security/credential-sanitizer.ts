@@ -197,17 +197,19 @@ function stripHtmlFallback(input: string): string {
  * 4. Strip residual dangerous URI schemes (`javascript:`, `vbscript:`, `data:text/html`).
  * 5. Enforce a bounded length to prevent UI layout / rendering DoS.
  */
-export function sanitizeCredentialText(
-  value: unknown,
-  options: SanitizeTextOptions = {},
-): string {
+export function sanitizeCredentialText(value: unknown, options: SanitizeTextOptions = {}): string {
   if (value === null || value === undefined) return "";
   if (typeof value !== "string" && typeof value !== "number" && typeof value !== "boolean") {
     return "";
   }
 
   const maxLength = options.maxLength ?? DEFAULT_MAX_TEXT_LENGTH;
-  const raw = String(value).replace(BIDI_AND_CONTROL_RE, "");
+  // DOMPurify treats a bare ">" as the tail of an HTML tag and drops it even
+  // when no tags are allowed, which corrupts legitimate claim labels such as
+  // "income > $200,000". Preserve ">" through sanitization with a placeholder
+  // that is not an HTML metacharacter.
+  const GT_PLACEHOLDER = "\uE000";
+  const raw = String(value).replace(BIDI_AND_CONTROL_RE, "").replace(/>/g, GT_PLACEHOLDER);
 
   let cleaned: string;
   if (typeof window !== "undefined" && typeof DOMPurify?.sanitize === "function") {
@@ -229,6 +231,7 @@ export function sanitizeCredentialText(
 
   // Remove any stray angle brackets left from malformed unclosed tags.
   cleaned = cleaned.replace(/[<>]/g, "");
+  cleaned = cleaned.replace(new RegExp(GT_PLACEHOLDER, "g"), ">");
 
   if (cleaned.length > maxLength) {
     return cleaned.slice(0, maxLength);

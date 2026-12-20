@@ -234,17 +234,33 @@ async function executeRequest(
   if (validated.request.preview === true) {
     try {
       const previews = await Promise.all(
-        Array.from(new Set(validated.request.credentialTypes), (type) =>
-          previewCredential({
+        Array.from(new Set(validated.request.credentialTypes), (type) => {
+          const relevantKeys: Record<string, string[]> = {
+            age: ["date_of_birth"],
+            income: ["income"],
+            jurisdiction: ["country_code"],
+            funds: ["balance"],
+            accreditation: ["net_worth"],
+            employment: ["seniority"],
+          };
+          const keys = relevantKeys[type];
+          const attribute = keys
+            ? Object.fromEntries(
+                keys
+                  .filter((key) => validated.request.attributes[key] !== undefined)
+                  .map((key) => [key, validated.request.attributes[key]]),
+              )
+            : validated.request.attributes;
+          return previewCredential({
             type: type as CredentialType,
             holder: validated.request.holder,
             issuerId: validated.request.issuerId,
             issuerName: validated.request.issuerName,
             expiry: validated.request.expiry,
-            attribute: validated.request.attributes,
+            attribute,
             claimParams: validated.request.claimParams,
-          }),
-        ),
+          });
+        }),
       );
       outcome = "success";
       return sendResponse(NextResponse.json({ preview: true, credentials: previews }));
